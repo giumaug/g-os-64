@@ -94,6 +94,7 @@ int main (int _argc, char* _argv[])
 			pid = fork();
 			if (pid == 0)
 			{
+				printf("after fork \n");
 				child_pid = getpid();
 				setpgid(child_pid,child_pid);
 				tcsetpgrp(child_pid);
@@ -111,6 +112,7 @@ int main (int _argc, char* _argv[])
 				if (!is_background)
 				{
 					pause();
+					printf("+++++++++++++++++++++++++++++++++++\n");
 					//check_free_mem();
 					for(k = 0;k <= argc;k++)
 					{

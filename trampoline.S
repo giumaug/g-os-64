@@ -74,12 +74,7 @@ ap_trampoline_pmode:
     or $0x00000100, %eax                	
     wrmsr
     mov %cr0, %ebx                     			
-    or $0x80000001, %ebx                 		
-    mov %ebx, %cr0
-   
-##qui perdo vecchio valore di ebx to check 
-    mov %cr0, %ebx                     			
-    or $0x80000001, %ebx                 		
+    or $0x80010001, %ebx                 		
     mov %ebx, %cr0
     mov toc, %eax                    
     lgdt toc           					    
@@ -103,6 +98,7 @@ ap_trampoline_lmode:
 #	#mov %ax, AP_GDT_DESC_INDX
 #	jmp end_switch
 # We don't use CPU_0 because AP. AP_GDT_DESC index for cpu_1 is 0 because no AP desc.
+mov %rbx, %rsi
 case_cpu_1:
     cmp $CPU_1,  %ebx
     jne case_cpu_2
@@ -255,7 +251,7 @@ case_cpu_30:
 	jmp end_switch
 case_cpu_31:
     cmp $CPU_31, %ebx
-    mov $30, %rax 
+    mov $30, %rax
 	
 end_switch:   
     movabs $idt_ptr, %r9

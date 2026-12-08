@@ -32,7 +32,6 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 	_mbd = *mbd;
 	static struct t_process_info process_info;
 	static unsigned int* init_data;
-    //init_data = init_data_add;
     init_data = &TSS_ADD;
 	static struct t_process_context* process_context = NULL;
 	static struct t_i_desc i_desc;
@@ -54,7 +53,6 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 		system.force_scheduling[i] = 0;
 	}
 	
-	//system.scheduler_desc->scheduler_queue[0] = 0;
 	relocate_init_code();
 	init_idt();
 	system.master_page_pml4 = (void*)init_virtual_memory();
@@ -65,7 +63,6 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 	init_kmallocs();
 	system.buddy_desc = buddy_init();
 	init_scheduler();
-	system.lapic_id_map = hashtable_init(NUM_CPU);
 	for (i = 0; i < NUM_CPU; i++)
 	{
 	  system.process_info->pause_queue[i] = new_dllist();
@@ -74,8 +71,6 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 	  {
 	    tmp_phy_kernel_stack[i - 1] = buddy_alloc_page(system.buddy_desc,KERNEL_STACK_SIZE);  
       }
-	  //phy_kernel_stack[i] = FROM_VIRT_TO_PHY(buddy_alloc_page(system.buddy_desc,KERNEL_STACK_SIZE));
-	  //map_vm_mem(system.master_page_pml4, (KERNEL_STACK-KERNEL_STACK_SIZE), phy_kernel_stack[i], KERNEL_STACK_SIZE, 3);
 	}
 	system.timer_list = new_dllist();
 	init_ioapic();
@@ -100,14 +95,10 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 	i_desc.pad=0;	
 	set_idt_entry(0x80,&i_desc);
 
-	//system.process_info->sleep_wait_queue = new_dllist();	
 	system.process_info->next_pid = 1;
 	system.process_info->pid_hash = hashtable_init(PID_HASH_SIZE);
 	system.process_info->pgid_hash = hashtable_init(PGID_HASH_SIZE);
-	
-	//ap_init();
-	
-	
+		
 	process_context = kmalloc(sizeof(struct t_process_context));
 	process_context->root_dir_inode_number = ROOT_INODE;
 	process_context->current_dir_inode_number = ROOT_INODE;
@@ -126,7 +117,6 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 	process_context->console_desc = &console_desc;
 	
 	process_context->phy_kernel_stack = FROM_VIRT_TO_PHY(buddy_alloc_page(system.buddy_desc,KERNEL_STACK_SIZE));
-	//process_context->phy_kernel_stack = FROM_VIRT_TO_PHY(phy_kernel_stack[0]);
 	process_context->process_type = KERNEL_THREAD;
 	process_context->file_desc = dc_hashtable_init(PROCESS_INIT_FILE, NULL);
 	process_context->socket_desc = hashtable_init(PROCESS_INIT_SOCKET);
@@ -136,18 +126,10 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 	system.process_info->current_process[0] = ll_prepend(system.scheduler_desc[0]->scheduler_queue[9],process_context);
 	system.process_info->tss[0].ss = NULL;
 	system.process_info->tss[0].esp = *init_data;
-	
-	//process_context->phy_kernel_stack = FROM_VIRT_TO_PHY(buddy_alloc_page(system.buddy_desc,KERNEL_STACK_SIZE));
-	//process_context->process_type = KERNEL_THREAD;
-	//process_context->file_desc = dc_hashtable_init(PROCESS_INIT_FILE, NULL);
-	//process_context->socket_desc = hashtable_init(PROCESS_INIT_SOCKET);
-	//process_context->next_sd = 0;
-	//process_context->sig_num = 0;
-	//process_context->page_pml4 = buddy_alloc_page(system.buddy_desc,0x1000);
-	 
+		 
 	ap_init();
 	u8* gdt_tss = &AP_TSS;
-	for (i = 1; i < NUM_CPU - 1; i++)
+	for (i = 1; i < NUM_CPU; i++)
 	{
 		system.process_info->tss[0].ss = NULL;
 		system.process_info->tss[i].esp = gdt_tss + ((i -1) * 100) + 4; 
@@ -165,8 +147,6 @@ void kmain(multiboot_info_t* mbd, u64 magic)
 	
 	while ( __atomic_load_n(&cpu_inizialized, 5) < NUM_CPU);
 	STI
-	
-	//while ( __atomic_load_n(&cpu_inizialized, 5) < NUM_CPU);
 	process_0();	       	
 }
 

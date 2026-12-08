@@ -304,7 +304,8 @@ void int_handler_kbc()
 	unsigned static int shift_state = 0;
 	unsigned static int control_state = 0;
 	struct t_processor_reg processor_reg;
-	struct t_process_context* next_process_context;
+	struct t_process_context* next_process_context = NULL;
+	struct t_process_context* waiting_process = NULL;
 	u32 fg_pgid;
 	t_llist* pgid_list = NULL;
 	t_llist_node* sentinel  = NULL;
@@ -369,9 +370,17 @@ void int_handler_kbc()
 				}
 				else
 				{
+					SPINLOCK_LOCK(system.active_console_desc->sp_in,GET_CPU_INDEX);
 					char_code = &(shift_state ? uppercase_charset : lowercase_charset)[scan_code];
 					enqueue(in_buf,char_code);
-					system.active_console_desc->is_empty = 0;
+					waiting_process =  dequeue(system.active_console_desc->wait_queue);
+					if (waiting_process != NULL)
+					{
+						_awake_on_cpu(waiting_process, waiting_process->cpu_id);
+					}	
+					//system.active_console_desc->is_empty = 0;
+					//enqueue(console_desc->wait_queue,system.process_info->current_process[cpuId]->val);
+					SPINLOCK_UNLOCK(system.active_console_desc->sp_in,GET_CPU_INDEX);
 				}
 			}
            	break;
@@ -393,9 +402,9 @@ char read_buf()
 	{	
 		ret = *char_code;
 	}
-	else system.active_console_desc->is_empty = 1;
+	//else system.active_console_desc->is_empty = 1;
 	//CRAPPY SLEEP
 	unmask_entry(1);
-	for (i = 0; i < 1000000; i++);
+	//for (i = 0; i < 1000000; i++);
 	return ret;
 }

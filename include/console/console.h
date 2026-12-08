@@ -3,6 +3,7 @@
 
 #include "system.h"
 #include "scheduler/process.h"
+#include "data_types/queue.h"
 
 #define VIDEO_MEM_ADD 0xb8000;
 #define SCREEN_FOREGROUND_COLOR 0x07;
@@ -15,8 +16,8 @@
 
 typedef struct s_console_desc 
 {
-	char *out_buf;
-	t_llist* wait_queue; 
+	char* out_buf;
+	t_queue* wait_queue; 
 	unsigned int out_buf_index;
 	unsigned int out_window_start;
 	unsigned int out_window_end;
@@ -25,9 +26,10 @@ typedef struct s_console_desc
 	void (*update_cursor)(u32 index);
 	unsigned int video_buf_index;
 	unsigned int first_char;
-	struct t_process_context* sleeping_process[NUM_CPU];
-	unsigned int is_empty;
-	t_spinlock_desc spinlock;
+	//struct t_process_context* sleeping_process[NUM_CPU];
+	//unsigned int is_empty;
+	t_spinlock_desc sp_out;
+	t_spinlock_desc sp_in;
 	u32 fg_pgid;
 }
 

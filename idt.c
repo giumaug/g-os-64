@@ -972,19 +972,17 @@ void set_idt_entry(int entry,struct t_i_desc* i_desc)
 
 void post_context_switch(u8 cpu_id)
 {
-	//int cpuIndex;
 	struct t_processor_reg processor_reg;
 	
-	if (cpu_id > 4)
+	if (cpu_id == 1)
 	{
-		panic();
+		cpu_id = 1;
 	}
 	
-	//cpuIndex = GET_CPU_INDEX;
 	processor_reg = system.process_info->context_switch_data.processor_reg[cpu_id];
 	if (system.process_info->context_switch_data.action[cpu_id] == 2)                                                                                        
 	{                                                                                                       
-		DO_STACK_FRAME(system.process_info->context_switch_data.processor_reg[cpu_id].rsp-8);                                                           
+		//DO_STACK_FRAME(system.process_info->context_switch_data.processor_reg[cpu_id].rsp-8);                                                           
 		free_vm_process(&system.process_info->context_switch_data.old_process_context[cpu_id]);                                                         
 		buddy_free_page(system.buddy_desc,FROM_PHY_TO_VIRT(system.process_info->context_switch_data.old_process_context[cpu_id].phy_kernel_stack));     
 	}                                                                                                
@@ -1044,7 +1042,7 @@ void exit_int_handler(struct t_processor_reg processor_reg, int on_exit_action, 
 		{
 			if (params[0] == 0)
 			{
-				t_spinlock_desc* lock = params[0];
+				t_spinlock_desc* lock = params[1];
 				if (lock != NULL)
 				{
 					SPINLOCK_UNLOCK(*lock,GET_CPU_INDEX);
@@ -1055,7 +1053,15 @@ void exit_int_handler(struct t_processor_reg processor_reg, int on_exit_action, 
 			{
 				unmask_entry(17);
 			}
-		}                                                                                                      
+		}
+		
+		int xxx;
+		xxx = GET_CPU_INDEX;
+		if (xxx == 1)
+		{
+			xxx = 1;
+		}
+		                                                                                                      
 		SWITCH_PAGE_DIR(FROM_VIRT_TO_PHY(system.process_info->context_switch_data.new_process_context[GET_CPU_INDEX].page_pml4))                       
 		DO_STACK_FRAME(system.process_info->context_switch_data.processor_reg[GET_CPU_INDEX].rsp-8);
 		post_context_switch(GET_CPU_INDEX);                                                                                                                                                             

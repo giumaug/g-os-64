@@ -4,6 +4,12 @@
 //Sytem memory must be in [1G-16G] range.
 
 #define ALIGNED_TO_OFFSET(address, offset) ((u64)address + offset) - ((u64)address % offset)
+
+
+//#define ALIGNED_TO_OFFSET(address, offset) ((((u64)(address)) + (offset)) - (((u64)(address)) % (offset)))
+
+
+
 #define PAGE_SIZE 0x1000ULL
 #define NUM_LIST 11
 #define MAX_PAGE_SIZE (PAGE_SIZE * (1 << (NUM_LIST - 1)))
@@ -28,6 +34,6 @@
 #define MEM_TO_POOL ALIGNED_TO_OFFSET((((POOL_END_ADDR - POOL_START_ADDR) / POOL_NUM) - PAGE_SIZE), PAGE_SIZE)
 #define BUDDY_START_ADDR ALIGNED_TO_OFFSET((MEM_START_ADDR + (ALLOCATED_MEM / 10)), MAX_PAGE_SIZE)
 #define BUDDY_END_ADDR MEM_END_ADDR
-#define BUDDY_MEM_SIZE (BUDDY_END_ADDR - BUDDY_START_ADDR)
+#define BUDDY_MEM_SIZE (BUDDY_END_ADDR - (BUDDY_START_ADDR))
 
 #endif

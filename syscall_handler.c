@@ -56,11 +56,14 @@ void syscall_handler()
 	syscall_num=processor_reg.rax;
 	params=processor_reg.rcx;
 	flush_network = 0;
+	
+	u64 ppp;
 
 	switch (syscall_num) 
 	{
 		case 1:
-		params[0]=_fork(processor_reg);
+		ppp = _fork(processor_reg);
+		params[0]= ppp;
 		break;
 	
 		case 2:

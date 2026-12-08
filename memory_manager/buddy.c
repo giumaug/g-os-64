@@ -41,7 +41,8 @@ t_buddy_desc* buddy_init()
 		buddy->page_list[i] = new_dllist();
 	}
 	num_entry = BUDDY_MEM_SIZE / max_page_size;
-	for (j = 0; j < num_entry; j++) 
+	//for (j = 0; j < num_entry; j++)
+	while (mem_addr + max_page_size < BUDDY_END_ADDR)
 	{
 		buddy->order[BLOCK_INDEX(mem_addr)] = NUM_LIST - 1;
 		mem_addr_bucket = kmalloc(sizeof(u64));
@@ -118,6 +119,7 @@ void* buddy_alloc_page(t_buddy_desc* buddy, u64 mem_size)
 	SAVE_IF_STATUS
 	CLI
 	SPINLOCK_LOCK(buddy->mp_lock, GET_CPU_INDEX);
+	
 	for (list_index = 0; list_index < NUM_LIST; list_index++) 
 	{	
 		if (PAGE_SIZE * (1 << list_index) >= mem_size) break;

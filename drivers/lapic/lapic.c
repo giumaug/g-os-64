@@ -62,11 +62,8 @@ void init_lapic()
 
 static void init_timer()
 {
-	//static struct t_i_desc i_desc;
 	t_timer* timer = NULL;
-	//u32 lapic_freq;
 	u32 max_timer_count = 0xffffffff;
-	//u32 count;
 	u32 divisor;
 	
 	timer = timer_init(0, NULL, NULL, NULL);
@@ -87,17 +84,6 @@ static void init_timer()
 	{
 		panic();
 	}
-
-	//i_desc.baseLow=(((u64)(&int_handler_lapic)) & 0xFFFF);
-	//i_desc.selector=0x8;
-	//i_desc.flags=0x08e00;
-	//i_desc.baseHi=(((u64)(&int_handler_lapic)) >> 0x010);
-	//i_desc.baseExt=(((u64)(&int_handler_lapic)) >> (u64)0x020);
-	//i_desc.pad=0;
-	//set_idt_entry(LAPIC_TMR_VECTOR, &i_desc);
-	//count = lapic_freq / TICK_FRQ; //lapic_freq / count = TICK_FRQ
-	//write_reg(LAPIC_TMR, LAPIC_TMR_PERIODIC | LAPIC_TMR_VECTOR);
-	//write_reg(LAPIC_ICR, count);
 }
 
 static void set_timer_divisor(int divisor)
@@ -158,7 +144,7 @@ void int_handler_lapic()
 {
 	int is_schedule = 0;
 	struct t_process_context* process_context = NULL;
-	struct t_process_context* sleeping_process = NULL;
+	//struct t_process_context* sleeping_process = NULL;
 	struct t_processor_reg processor_reg;
 	t_llist_node* next = NULL;
 	t_llist_node* sentinel = NULL;
@@ -177,13 +163,6 @@ void int_handler_lapic()
 	//SWITCH_DS_TO_KERNEL_MODE
 	
 	cpuId = GET_CPU_INDEX;
-	
-	if (cpuId == 1)
-	{
-		cpuId =1;	
-	}
-	
-	
 	if (cpuId == CPU_0)
 	{
 	  system.time += QUANTUM_DURATION;
@@ -192,7 +171,8 @@ void int_handler_lapic()
 	{
 		goto EXIT_HANDLER;
 	}
-	sleeping_process = system.active_console_desc->sleeping_process[cpuId];
+	
+	//sleeping_process = system.active_console_desc->sleeping_process[cpuId];
 	sentinel = ll_sentinel(system.process_info->sleep_wait_queue[cpuId]);
 	next = ll_first(system.process_info->sleep_wait_queue[cpuId]);
 	next_process = next->val;
@@ -229,38 +209,56 @@ void int_handler_lapic()
 		next_process = next->val;
 	}
 
-	if (sleeping_process != NULL && !system.active_console_desc->is_empty)
+	//if (sleeping_process != NULL && !system.active_console_desc->is_empty)
+	//{
+	//	
+	//	if (cpuId == 0)
+	//	{
+	//		cpuId = 0;
+	//	}
+	//	
+	//	_awake(sleeping_process);
+	//	system.active_console_desc->sleeping_process[cpuId] = NULL;
+	//}
+	//else
+	//{	
+	process_context = system.process_info->current_process[GET_CPU_INDEX]->val;
+		
+	if (cpuId == 1)
 	{
-		_awake(sleeping_process);
-		system.active_console_desc->sleeping_process[cpuId] = NULL;
+		cpuId = 1;
 	}
-	else
-	{	
-		process_context = system.process_info->current_process[GET_CPU_INDEX]->val;
-		process_context->sleep_time -= QUANTUM_DURATION;
-		if (process_context->sleep_time > 1000) 	
+			
+	process_context->sleep_time -= QUANTUM_DURATION;
+	if (process_context->sleep_time > 1000) 	
+	{
+		process_context->sleep_time = 1000;
+	}
+	else if (process_context->sleep_time < 0)
+	{
+		process_context->sleep_time = 0;
+	}
+		
+	if (process_context->proc_status == EXITING)
+	{
+		is_schedule = 2;
+	}
+	else 
+	{
+		process_context->tick--;
+		if (process_context->tick == 0) 
 		{
-			process_context->sleep_time = 1000;
-		}
-		else if (process_context->sleep_time < 0)
-		{
-			process_context->sleep_time = 0;
-		}
-
-		if (process_context->proc_status == EXITING)
-		{
-			is_schedule = 2;
-		}
-		else 
-		{
-			process_context->tick--;
-			if (process_context->tick == 0) 
+				
+			if (cpuId == 1)
 			{
-				process_context->tick = TICK;
-				is_schedule = 1;	
+				cpuId = 1;
 			}
+			
+			process_context->tick = TICK;
+			is_schedule = 1;
 		}
 	}
+	//}
 
 	//MANAGE TIMERS
 EXIT_HANDLER:;
@@ -349,18 +347,18 @@ void ap_init()
 		gdt_mem[(56 * i) + 39] = 0x00;
 
 		//gdt tss segment
-		gdt_mem[(56 * i) + 40] = 0x68;							
+		gdt_mem[(56 * i) + 40] = 0x64;							
 		gdt_mem[(56 * i) + 41] = 0x00;
-		gdt_mem[(56 * i) + 42] = ((u64)(gdt_tss + (104 * i))) & 0xFFULL;
-		gdt_mem[(56 * i) + 43] = (((u64)(gdt_tss + (104 * i))) & 0xFF00ULL) >> 8;
-		gdt_mem[(56 * i) + 44] = (((u64)(gdt_tss + (104 * i))) & 0xFF0000ULL) >> 16;
+		gdt_mem[(56 * i) + 42] = ((u64)(gdt_tss + (100 * i))) & 0xFFULL;
+		gdt_mem[(56 * i) + 43] = (((u64)(gdt_tss + (100 * i))) & 0xFF00ULL) >> 8;
+		gdt_mem[(56 * i) + 44] = (((u64)(gdt_tss + (100 * i))) & 0xFF0000ULL) >> 16;
 		gdt_mem[(56 * i) + 45] = 0x89;
 		gdt_mem[(56 * i) + 46] = 0x00;
-		gdt_mem[(56 * i) + 47] = (((u64) (gdt_tss + (104 * i))) & 0xFF000000ULL) >> 24;
-		gdt_mem[(56 * i) + 48] = (((u64)(gdt_tss + (104 * i))) & 0xFF00000000ULL) >> 32;
-		gdt_mem[(56 * i) + 49] = (((u64)(gdt_tss + (104 * i))) & 0xFF0000000000ULL) >> 40;
-		gdt_mem[(56 * i) + 50] = (((u64)(gdt_tss + (104 * i))) & 0xFF000000000000ULL) >> 48;
-		gdt_mem[(56 * i) + 51] = (((u64)(gdt_tss + (104 * i))) & 0xFF00000000000000ULL) >> 56;
+		gdt_mem[(56 * i) + 47] = (((u64) (gdt_tss + (100 * i))) & 0xFF000000ULL) >> 24;
+		gdt_mem[(56 * i) + 48] = (((u64)(gdt_tss + (100 * i))) & 0xFF00000000ULL) >> 32;
+		gdt_mem[(56 * i) + 49] = (((u64)(gdt_tss + (100 * i))) & 0xFF0000000000ULL) >> 40;
+		gdt_mem[(56 * i) + 50] = (((u64)(gdt_tss + (100 * i))) & 0xFF000000000000ULL) >> 48;
+		gdt_mem[(56 * i) + 51] = (((u64)(gdt_tss + (100 * i))) & 0xFF00000000000000ULL) >> 56;
 		gdt_mem[(56 * i) + 52] = 0x00;
 		gdt_mem[(56 * i) + 53] = 0x00;
 		gdt_mem[(56 * i) + 54] = 0x00;
@@ -586,34 +584,37 @@ void relocate_init_code()
 	kmemcpy(AP_TRAMPOLINE_DST_ADDR, AP_TRAMPOLINE_SRC_ADDR, AP_TRAMPOLINE_SIZE);
 }
 
-void ap_post_init(int cpu_id)
+void ap_post_init(int cpu_id, int lapic_id)
 {
   static unsigned int params[1];
   static struct t_process_context* process_context = NULL;
   static u64 kernel_stack;
-  static u8 _cpu_id;
-  static u8 lapic_id;
+  static u64 _cpu_id;
   
   SPINLOCK_LOCK(ap_lock, cpu_id);
-  _cpu_id = cpu_id;            
+  _cpu_id = cpu_id;
+  system.lapic_id[_cpu_id] = lapic_id;     
   u64 base = (u64) &system.cpu_index[_cpu_id];
   set_gs_base(base);
   
   process_context = kmalloc(sizeof(struct t_process_context));
   process_context->phy_kernel_stack = FROM_VIRT_TO_PHY(buddy_alloc_page(system.buddy_desc,KERNEL_STACK_SIZE));
+  process_context->tick = TICK;
+  process_context->pid = 0;
+  process_context->cpu_id = _cpu_id;
   init_vm_process(process_context);
   
   kernel_stack = KERNEL_STACK - 100;
   asm volatile ("mov %0,%%rbp;"::"r"(kernel_stack));
   asm volatile ("mov %0,%%rsp;"::"r"(kernel_stack));
+  asm volatile ("mov $0x28,%%rax;ltr %%rax;":::"%rax");
   
   buddy_free_page(system.buddy_desc, tmp_phy_kernel_stack[_cpu_id - 1]);
   system.process_info->current_process[_cpu_id] = ll_prepend(system.scheduler_desc[_cpu_id]->scheduler_queue[9],process_context);
+  system.process_info->process_0[_cpu_id] = system.process_info->current_process[_cpu_id];
   
   __atomic_fetch_add(&cpu_inizialized, 1, 5);
   init_lapic();
-  lapic_id = read_reg(LAPIC_ID);
-  hashtable_put(system.lapic_id_map, _cpu_id, lapic_id);
   SPINLOCK_UNLOCK(ap_lock, _cpu_id);
   
   params[0]=0;       

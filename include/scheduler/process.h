@@ -124,7 +124,7 @@ struct t_process_info
 {
 	//t_llist_node* current_process;
 	t_llist_node* current_process[NUM_CPU];
-	t_llist_node* process_0;
+	t_llist_node* process_0[NUM_CPU];
 	unsigned int next_pid;
 	//struct t_tss tss;
 	struct t_tss tss[NUM_CPU];

@@ -134,9 +134,9 @@ void schedule(struct t_process_context *current_process_context,struct t_process
 		}
 		else 
 		{
-			process_0 = system.process_info->process_0->val;
+			process_0 = system.process_info->process_0[GET_CPU_INDEX]->val;
 			do_context_switch(current_process_context,processor_reg,process_0);	
-			system.process_info->current_process[GET_CPU_INDEX] = system.process_info->process_0;
+			system.process_info->current_process[GET_CPU_INDEX] = system.process_info->process_0[GET_CPU_INDEX];
 			if (current_process_context->proc_status==SLEEPING)
 			{
 				ll_delete_node(node);
@@ -312,6 +312,7 @@ void _exit(int status)
 	unsigned int awake_process = 0;
 	struct t_process_context* current_process = NULL;
 	struct t_process_context* next_process = NULL;
+	u8 pause_queue_num;
 	unsigned int* ret;
 
 	t_ext2* ext2 = NULL;
@@ -332,9 +333,10 @@ void _exit(int status)
 		elf_loader_free(current_process->elf_desc);
 		kfree(current_process->elf_desc);
 	}
+	pause_queue_num = current_process->parent->cpu_id;
 	current_process->proc_status = EXITING;
-	sentinel = ll_sentinel(system.process_info->pause_queue);
-	next = ll_first(system.process_info->pause_queue);
+	sentinel = ll_sentinel(system.process_info->pause_queue[pause_queue_num]);
+	next = ll_first(system.process_info->pause_queue[pause_queue_num]);
 	next_process=next->val;
 	while(next != sentinel && !awake_process)
 	{	
@@ -344,7 +346,8 @@ void _exit(int status)
 		}
 		if (awake_process)
 		{
-			_awake(next->val);
+			//qui + gestione segnali + atomicita lapic_id map!!!!!!!!!!!!!!!!!!!!!!!
+			_awake_on_cpu(next->val, pause_queue_num);
 			ll_delete_node(next);
 		}
 		next = ll_next(next);
@@ -384,7 +387,7 @@ void _exit(int status)
 int static selectCpu()
 {
   int static nextCpu = 0;
-  return nextCpu++;
+  return ((nextCpu++) % NUM_CPU);
 }
 
 int _fork(struct t_processor_reg processor_reg) 
@@ -405,7 +408,7 @@ int _fork(struct t_processor_reg processor_reg)
 	CURRENT_PROCESS_CONTEXT(parent_process_context);
 	if (parent_process_context->pid == 0)
 	{
-		system.process_info->process_0 = system.process_info->current_process[GET_CPU_INDEX];
+		system.process_info->process_0[0] = system.process_info->current_process[0];
 	}
 	
 	kmemcpy(child_process_context,parent_process_context,sizeof(struct t_process_context));
@@ -445,11 +448,12 @@ int _fork(struct t_processor_reg processor_reg)
 	}
 	cpu_id = selectCpu();
 	child_process_context->cpu_id = cpu_id;
-	ll_prepend(system.scheduler_desc[cpu_id]->scheduler_queue[parent_process_context->curr_sched_queue_index],child_process_context);
+	//ll_prepend(system.scheduler_desc[cpu_id]->scheduler_queue[parent_process_context->curr_sched_queue_index],child_process_context);
 	child_process_context->page_pml4 = clone_vm_process(parent_process_context->page_pml4,
 							 parent_process_context->process_type,
 							 FROM_VIRT_TO_PHY(kernel_stack_addr));
 
+	ll_prepend(system.scheduler_desc[cpu_id]->scheduler_queue[parent_process_context->curr_sched_queue_index],child_process_context);
 	RESTORE_IF_STATUS
 	return child_process_context->pid;
 }

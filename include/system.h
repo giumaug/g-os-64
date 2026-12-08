@@ -58,7 +58,7 @@ typedef struct s_system
 	//trick to use second device
 	u8 device_id;
 	u8 cpu_index[NUM_CPU];
-	t_hashtable* lapic_id_map;
+	u8 lapic_id[NUM_CPU];
  }
 t_system;
 

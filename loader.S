@@ -226,9 +226,8 @@ loader:
     or $0x00000100, %eax                		# Set the LME bit.
     wrmsr
  
-#qui perdo vecchio valore di ebx to check 
     mov %cr0, %ebx                     			# Activate long mode -
-    or $0x80000001, %ebx                 		# - by enabling paging and protection simultaneously.
+    or $0x80010001, %ebx                 		# - by enabling paging and protection simultaneously.
     mov %ebx, %cr0                    
     lgdt toc             					    # Load GDT
     jmp	$0x08,$long_mode             			# Load CS with 64 bit segment and flush the instruction cache

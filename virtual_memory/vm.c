@@ -167,6 +167,12 @@ void* clone_vm_process(void* parent_page_pml4,u64 process_type, u64 kernel_stack
 								
 						for (z = 0; z < 512; z++)
 						{ 	
+							
+							if (i == 15 && j == 510 && z == 251)
+							{
+								i = 15;
+							}
+							
 							if (i !=15 || (i == 15 && j !=510) || (i == 15 && j ==510 && z != 253 && z != 254))
 							{
 								if (parent_page_table[z] != 0)
@@ -499,7 +505,7 @@ void page_fault_handler()
 	CURRENT_PROCESS_CONTEXT(current_process_context);
 	on_exit_action=0;
 	aligned_fault_addr=fault_addr & (~(PAGE_SIZE-1));
-	
+		
 	if (CHECK_MEM_REG(fault_addr, current_process_context->process_mem_reg)
 		    || CHECK_MEM_REG(fault_addr, current_process_context->heap_mem_reg)
 		    || CHECK_MEM_REG(fault_addr, current_process_context->ustack_mem_reg))
@@ -514,7 +520,6 @@ void page_fault_handler()
 			elf_loader_read(current_process_context->elf_desc, fault_addr, page_addr);
 			cpu_id = GET_CPU_INDEX;
 			if (cpu_id == 0) cpu_id = 0; 
-			printk(".");
 		}
 		else if ((fault_code & 0x1) == PAGE_OUT_MEMORY && (CHECK_MEM_REG(fault_addr, current_process_context->heap_mem_reg) || CHECK_MEM_REG(fault_addr, current_process_context->ustack_mem_reg)))
 		{

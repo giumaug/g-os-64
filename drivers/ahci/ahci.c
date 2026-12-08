@@ -122,8 +122,7 @@ static void int_handler_ahci()
 	io_request = system.device_desc->serving_request;
 	if (io_request != NULL) 
 	{
-		cpu_id = io_request->cpu_id;
-		lapic_id = hashtable_get(system.lapic_id_map, cpu_id);
+		lapic_id = system.lapic_id[io_request->process_context->cpu_id];
 		send_ipi(lapic_id, 0x39);
 	}
 	else

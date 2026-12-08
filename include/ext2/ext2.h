@@ -106,6 +106,7 @@
 						io_request->sector_count=_sector_count;					                                                \
 						io_request->lba=_lba;							                                                        \
 						io_request->io_buffer=_io_buffer;					                                                    \
+						io_request->process_context=system.process_info->current_process[GET_CPU_INDEX]->val;                   \
 						ext2->device_desc->p_write(io_request);                                                                 \
 						kfree(io_request);                                                                                      \
                         } while(0);
@@ -117,6 +118,7 @@
 						io_request->sector_count=_sector_count;					                                                \
 						io_request->lba=_lba;							                                                        \ 
 						io_request->io_buffer=_io_buffer;					                                                    \
+						io_request->process_context=system.process_info->current_process[GET_CPU_INDEX]->val;                   \
 						ext2->device_desc->p_read(io_request); 					                                                \
 						kfree(io_request);                                                                                      \
 						} while(0);
