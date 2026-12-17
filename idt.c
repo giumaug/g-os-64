@@ -1053,6 +1053,10 @@ void exit_int_handler(struct t_processor_reg processor_reg, int on_exit_action, 
 			{
 				unmask_entry(17);
 			}
+			else if (params[0] == 2)
+			{
+				ENABLE_PREEMPTION(GET_CPU_INDEX)
+			}
 		}
 		
 		int xxx;

@@ -35,9 +35,10 @@ void process_0()
     //child 0 parent 1
 	if (pid == 0)
 	{
-		child_pid = _getpid();
-		_setpgid(child_pid,child_pid);
-		_tcsetpgrp(child_pid);
+		//Signal logic not updated yet.
+		//child_pid = _getpid();
+		//_setpgid(child_pid,child_pid);
+		//_tcsetpgrp(child_pid);
 		_exec("/shell",argv);
 	}
 	else 

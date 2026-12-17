@@ -237,13 +237,16 @@ void _sleep_and_unlock(t_spinlock_desc* lock)
 	{
 		params[0] = 0;
 		params[1] = lock;
+		SUSPEND(params);
+		
 	}
 	else
 	{
-		params[0] = 0;
-		params[1] = NULL;
+		params[0] = 2;
+		SUSPEND(params);
+		//SUSPEND_NO_PARAMS
 	}
-	SUSPEND(params);
+	//SUSPEND(params);
 	//Preemption is enabled at the syscall's end.
 	//ENABLE_PREEMPTION(cpuIndex)
 	//RESTORE_IF_STATUS
@@ -362,15 +365,16 @@ void _exit(int status)
 	hashtable_dispose(current_process->file_desc);
 	hashtable_free(current_process->socket_desc);
 	
-	hashtable_remove(system.process_info->pid_hash,current_process->pid);
-	ll_delete_node(current_process->pgid_list_ref);
-	pgid_list = hashtable_get(system.process_info->pgid_hash,current_process->pgid);
-	if (ll_empty(pgid_list))
-	{
-		hashtable_remove(system.process_info->pgid_hash,current_process->pgid);
-		kfree(pgid_list->sentinel_node);
-		kfree(pgid_list); 
-	}
+	//Signal logic not updated yet.
+	//hashtable_remove(system.process_info->pid_hash,current_process->pid);
+	//ll_delete_node(current_process->pgid_list_ref);
+	//pgid_list = hashtable_get(system.process_info->pgid_hash,current_process->pgid);
+	//if (ll_empty(pgid_list))
+	//{
+	//	hashtable_remove(system.process_info->pgid_hash,current_process->pgid);
+	//	kfree(pgid_list->sentinel_node);
+	//	kfree(pgid_list); 
+	//}
 
 	if (current_process->icmp_pending_req != 0)
 	{
@@ -422,10 +426,11 @@ int _fork(struct t_processor_reg processor_reg)
 //		//collect_mem = 1;
 //	}
 	child_process_context->pgid = parent_process_context->pgid;
-	hashtable_put(system.process_info->pid_hash,child_process_context->pid,child_process_context);
-	pgid_list = hashtable_get(system.process_info->pgid_hash,parent_process_context->pgid);
-	child_process_context->pgid_list_ref = ll_append(pgid_list,child_process_context);
-	child_process_context->sig_num = 0;
+	//Signal logic not updated yet.
+	//hashtable_put(system.process_info->pid_hash,child_process_context->pid,child_process_context);
+	//pgid_list = hashtable_get(system.process_info->pgid_hash,parent_process_context->pgid);
+	//child_process_context->pgid_list_ref = ll_append(pgid_list,child_process_context);
+	//child_process_context->sig_num = 0;
 	child_process_context->parent = parent_process_context;
 //	TEMPORARY TRICK.CORRECT SOLUTION IS TO ADD A POINTER TO CLONER FUNTION IN HASMAP CLONE ALONSIDE DESTRUCTOR POINTER
 	child_process_context->file_desc = clone_file_desc(parent_process_context->file_desc);

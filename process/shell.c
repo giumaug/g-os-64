@@ -95,9 +95,9 @@ int main (int _argc, char* _argv[])
 			if (pid == 0)
 			{
 				printf("after fork \n");
-				child_pid = getpid();
-				setpgid(child_pid,child_pid);
-				tcsetpgrp(child_pid);
+				//child_pid = getpid();
+				//setpgid(child_pid,child_pid);
+				//tcsetpgrp(child_pid);
 				ret = exec(argv[0],argv);
 				if (ret == -1)
 				{

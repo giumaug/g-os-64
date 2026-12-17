@@ -39,6 +39,7 @@ void syscall_handler()
 	struct t_process_context* current_process_context;
 	struct t_processor_reg processor_reg;
 	u64* params = NULL;
+	u64* exit_params = NULL;
 	char data;
 	unsigned int on_exit_action;
 	u8 flush_network;
@@ -243,6 +244,7 @@ void syscall_handler()
 		
 		case 101: 
 		on_exit_action=1;
+		exit_params = params;
 		//post_handler.exec = &syscall_post_handler;
 		//post_handler.arg = params[0];
 		break;
@@ -280,5 +282,5 @@ void syscall_handler()
 	{
 		system.flush_network = 1;
 	}
-	exit_int_handler(processor_reg, on_exit_action, params);
+	exit_int_handler(processor_reg, on_exit_action, exit_params);
 }
